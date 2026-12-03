@@ -8,6 +8,7 @@ import { FillAllCandidatesStrategy } from './FillAllCandidatesStrategy.ts';
 import { FishStrategy } from './FishStrategy.ts';
 import { HiddenSetStrategy } from './HiddenSetStrategy.ts';
 import { HiddenSingleStrategy } from './HiddenSingleStrategy.ts';
+import { InniesOutiesProductStrategy } from './InniesOutiesProductStrategy.ts';
 import { InniesOutiesStrategy } from './InniesOutiesStrategy.ts';
 import { LastCellInCageStrategy } from './LastCellInCageStrategy.ts';
 import { NakedSetStrategy } from './NakedSetStrategy.ts';
@@ -48,6 +49,7 @@ export function createStrategies(puzzleSize: number): Strategy[] {
     new NoCageCombinationStrategy(),
     new RequiredCageCandidateStrategy(),
     new InniesOutiesStrategy(),
+    new InniesOutiesProductStrategy(),
     ...range(MIN_FISH_SIZE, Math.floor(puzzleSize / MIN_FISH_SIZE) + 1).map((n) => new FishStrategy(n)),
     ...range(MIN_FISH_SIZE, Math.floor(puzzleSize / MIN_FISH_SIZE) + 1).map((n) => new CageFishStrategy(n))
   ];
