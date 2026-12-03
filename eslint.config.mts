@@ -12,8 +12,6 @@ import {
 } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-/* eslint-disable no-magic-numbers -- ESLint config values. */
-
 export default defineConfig(
   globalIgnores([
     '**/*.js',
@@ -47,19 +45,6 @@ export default defineConfig(
       '@stylistic/indent-binary-ops': 'off',
       '@stylistic/jsx-one-expression-per-line': 'off',
       '@stylistic/no-extra-semi': 'error',
-      '@stylistic/object-curly-newline': [
-        'error',
-        {
-          ExportDeclaration: {
-            minProperties: 2,
-            multiline: true
-          },
-          ImportDeclaration: {
-            minProperties: 2,
-            multiline: true
-          }
-        }
-      ],
       '@stylistic/operator-linebreak': [
         'error',
         'before',
@@ -223,5 +208,3 @@ export default defineConfig(
     }
   }
 );
-
-/* eslint-enable no-magic-numbers -- ESLint config values. */
