@@ -160,7 +160,8 @@ describe('tryApplyOneStrategyStep', () => {
       'Determined by cage',
       'No cage combination',
       'Required cage candidate',
-      'Innies/Outies'
+      'Innies/Outies',
+      'Innies/Outies product'
     ]);
   });
 
