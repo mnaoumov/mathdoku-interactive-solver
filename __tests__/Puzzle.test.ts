@@ -161,7 +161,8 @@ describe('tryApplyOneStrategyStep', () => {
       'No cage combination',
       'Required cage candidate',
       'Innies/Outies',
-      'Innies/Outies product'
+      'Innies/Outies product',
+      'Parity'
     ]);
   });
 
