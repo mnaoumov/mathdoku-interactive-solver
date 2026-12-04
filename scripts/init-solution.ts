@@ -28,6 +28,10 @@ import {
   type YamlSpec
 } from '../src/puzzleYamlParser.ts';
 import {
+  countSolutions,
+  formatSolutionCountWarning
+} from '../src/solutionCount.ts';
+import {
   buildSolutionYaml,
   SLIDE_PAIR_SIZE
 } from '../src/SolutionYaml.ts';
@@ -37,6 +41,7 @@ import {
 } from '../src/strategies/createDefaultStrategies.ts';
 import { SvgRenderer } from '../src/SvgRenderer.ts';
 
+const MS_PER_SECOND = 1000;
 const YAML_ARG_INDEX = 2;
 
 const yamlPath = process.argv[YAML_ARG_INDEX];
@@ -53,6 +58,19 @@ console.log(`Loading puzzle: ${resolvedPath}`);
 
 const spec = yaml.load(yamlContent) as YamlSpec;
 const puzzleJson = parsePuzzleJson(buildPuzzleJson(spec, puzzleName));
+
+// Sanity check only: it reads the spec and changes nothing (no eliminations, no slides).
+try {
+  const countResult = countSolutions({ cages: puzzleJson.cages, puzzleSize: puzzleJson.puzzleSize });
+  const warning = formatSolutionCountWarning(countResult, puzzleJson.puzzleSize);
+  if (warning === null) {
+    console.log(`Solution count check: exactly one solution (${(countResult.elapsedMs / MS_PER_SECOND).toFixed(1)} s)`);
+  } else {
+    console.warn(warning);
+  }
+} catch (e: unknown) {
+  console.warn(`WARNING: the solution count check failed: ${e instanceof Error ? e.message : String(e)}`);
+}
 
 const renderer = new SvgRenderer();
 renderer.initGrid(

@@ -16,7 +16,7 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 ### Three-Phase Workflow
 
 **Phase 1 — Create Solution:**
-1. `npm run init-solution -- path/to/puzzle.yaml` — runs init strategies + automated strategies in Node.js
+1. `npm run init-solution -- path/to/puzzle.yaml` — first counts the puzzle's solutions (up to two, 10 s limit) and warns when there are none or several, or when the cages do not cover every cell exactly once (usually a cage misread by OCR); then runs init strategies + automated strategies in Node.js
 2. Writes `<name>.solution.yaml` with puzzle spec + all strategy steps
 
 **Phase 2 — Interactive Solving (browser app):**
@@ -43,7 +43,8 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 - `src/SolutionYaml.ts` - Solution YAML build/parse/replay: `buildSolutionYaml()`, `parseSolutionYaml()`, `puzzleJsonFromSolution()`, `replaySolution()`, `resolveCommand()` (SolutionCommand -> CellChange[])
 - `src/puzzleYamlParser.ts` - Shared YAML parsing: `buildPuzzleJson()`, `parseOperator()`, `YamlSpec`, `YamlCage`
 - `src/app/main.ts` - Browser entry: solution YAML loading, puzzle init, Reveal.js setup, keyboard shortcuts, undo, auto-save, Save YAML button
-- `scripts/init-solution.ts` - CLI: puzzle YAML -> solution YAML (runs init + auto strategies in Node.js, stores all steps as command objects)
+- `src/solutionCount.ts` - Spec sanity check: `countSolutions()` counts solutions up to two by a cage-by-cage backtracking search (fewest compatible tuples first) with a time limit, returning `SolutionCountStatus` (`Unique`, `None`, `Multiple`, `InvalidLayout`, `TimedOut`); `formatSolutionCountWarning()` builds the CLI warning. It works on the raw cages only, never on a `Puzzle`, so it makes no eliminations and no slides (the Traceability Rule does not apply to it)
+- `scripts/init-solution.ts` - CLI: puzzle YAML -> solution YAML (runs the solution count check, then init + auto strategies in Node.js, stores all steps as command objects)
 - `scripts/edit-solution.ts` - CLI: starts Vite dev server with solution YAML served at `/api/solution`
 - `scripts/export-html.ts` - CLI: solution YAML -> self-contained Reveal.js HTML (Node.js, no browser)
 - `src/app/RevealApp.ts` - Reveal.js deck management: `initializeReveal()`, `addSlides()`, `removeAfter()`, `navigateToLast()`
