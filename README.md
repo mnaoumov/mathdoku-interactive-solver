@@ -1,73 +1,72 @@
-# Mathdoku OCR + Google Slides Generator
+# Mathdoku OCR Slides Generator
 
-Generate interactive Google Slides presentations for [Mathdoku](https://www.mathdoku.com/) puzzles, with Apps Script for step-by-step solving.
+Solve [Mathdoku](https://www.mathdoku.com/) puzzles step by step, and turn each solve into a slide presentation. Each deduction comes with a note a person can check by eye.
+
+It runs in three steps:
+
+1. OCR reads a puzzle screenshot into a YAML puzzle spec.
+2. The solver turns the spec into a solution YAML and records every step it can deduce. A browser app lets you add steps by hand and replays the whole solve as [Reveal.js](https://revealjs.com/) slides.
+3. Export writes the slides to one HTML file that you can present, record or archive.
 
 ## Prerequisites
 
-- Python 3.10+
-- [uv](https://docs.astral.sh/uv/) (package manager)
-- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) (for screenshot OCR)
+1. [Node.js](https://nodejs.org/) with npm, for the solver, the browser app and the export.
+2. [uv](https://docs.astral.sh/uv/) and Python 3.10 or later, for the OCR.
+3. [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) on the `PATH`, for the OCR.
 
 ## Setup
 
 ```bash
-uv sync
+npm install
 ```
 
-### Google Cloud Setup
-
-1. Go to [Google Cloud Console](https://console.cloud.google.com/)
-2. Create a project (or select an existing one)
-3. Enable APIs: **Google Slides API**, **Google Drive API**, **Apps Script API**
-4. Go to **APIs & Services > OAuth consent screen**, configure it (External, add your email as test user)
-5. Go to **APIs & Services > Credentials**, create an **OAuth 2.0 Client ID** (Desktop app)
-6. Download the JSON and save it as `credentials.json` in this directory
-
-On first run, the script opens a browser to authorize. The token is cached in `token.json`.
+The OCR has its own Python project in `ocr-python/`. `uv run` installs its dependencies on first use.
 
 ## Usage
 
 ### 1. OCR a puzzle screenshot
 
 ```bash
-uv run ocr_mathdoku.py screenshot.png
+uv run --project ocr-python python ocr-python/ocr_mathdoku.py screenshot.png
 ```
 
-Outputs `screenshot.yaml` with puzzle structure (grid size, cages, whether operators are shown).
+This writes `screenshot.yaml` next to the image. It holds the grid size, the cages, and whether the puzzle shows operators. Pass `--debug` to save debug images. The OCR leaves `difficulty: '?'` for you to fill in.
 
-### 2. Generate a Google Slides presentation
+### 2. Create the solution
 
 ```bash
-uv run make_mathdoku_slides.py puzzle.yaml
+npm run init-solution -- screenshot.yaml
 ```
 
-Creates a Google Slides presentation named after the YAML file, binds the Apps Script solver, embeds the puzzle data, and prints the URL.
+This writes `screenshot.solution.yaml` next to the puzzle. It first checks the spec. It warns when the cages do not cover every cell exactly once, or when the puzzle has no solution or more than one. Either one usually means the OCR misread a cage. Then it fills in the candidates and applies every automated strategy until none makes progress.
 
-### 3. Solve in Google Slides
+### 3. Solve in the browser
 
-Open the presentation URL. Click **Mathdoku > Init** once; it will request the permissions it needs, build the puzzle grid, then remove itself from the menu. After that, use the **Mathdoku** menu:
+```bash
+npm run edit-solution -- screenshot.solution.yaml
+```
 
-#### Enter
+This starts a local dev server and opens the app in your browser. The app replays the recorded steps as slides. To add a step:
 
-Opens a dialog with two fields:
-- **Cells**: Space-separated cell references (e.g., `A1 B2 C3`), or `@A1` to select all cells in a cage
-- **Operations**: What to do with those cells:
-  - `=N` - Set the cell's final value (single cell only)
-  - `digits` - Set candidates (e.g., `123` sets 1, 2, 3)
-  - `-digits` - Mark candidates for removal (e.g., `-45` crosses out 4 and 5)
+1. Press **E**, or click **Edit**, to open the edit panel.
+2. Click cells on the grid to select them. Clicking a row or column label, or a cage label, selects all of its cells.
+3. Choose an operation: **Candidates** sets a cell's candidates, **Strike** eliminates candidates, and **Set Value** sets a cell's value.
+4. Pick the digits, click **Add to Queue**, and repeat for other cells if needed.
+5. Click **Submit**.
 
-All changes appear in **green** to indicate they are pending.
+Each step makes two slides: one that shows the changes in green, and one that applies them. After every step the automated strategies run again. **Ctrl+Z** (or **Undo**) undoes the last step, and **Home** and **End** jump to the first and the last slide. You can edit the note of each step in the notes panel beside the grid.
 
-#### MakeNextSlide
+The app saves every change back to the solution YAML file.
 
-Duplicates the current slide and finalizes all green changes:
-- Green values become the normal gray color
-- Green candidates become the normal dark red color
-- Green strikethrough candidates are removed
+### 4. Export the presentation
 
-This creates a step-by-step solving history where each slide is one logical step.
+```bash
+npm run export-html -- screenshot.solution.yaml
+```
 
-## YAML Spec Format
+This writes `screenshot.html`, one HTML file with every slide and its notes. It loads Reveal.js from a CDN.
+
+## Puzzle YAML
 
 ```yaml
 size: 5
@@ -82,25 +81,36 @@ cages:
   op: /
 ```
 
-- `size`: Grid dimension (4-9)
-- `difficulty`: Difficulty rating (set by user after OCR)
-- `hasOperators`: Whether operation symbols are shown on cages
-- `cages`: List of cages, each with cell references, target value, and operation (`+`, `-`, `x`, `/`)
+- `size`: the grid size, from 4 to 9.
+- `difficulty`: the difficulty rating, shown on the slides.
+- `hasOperators`: whether the puzzle shows its operators. When it is `false`, leave `op` out and the solver works out each cage's operator.
+- `cages`: the cages, each with its cells, its target value and its operator (`+`, `-`, `x` or `/`).
+- `title` and `meta` (optional): the slide title and subtitle. The defaults are `#Mathdoku <file name>` and a line built from the size, the difficulty and the operators.
 
-Cell references use column letter + row number (e.g., `A1` = column A, row 1).
+A cell is named by its column letter and row number, so `A1` is column A, row 1.
 
-## Project Structure
+The solution YAML holds this puzzle under `puzzle:` and every step under `steps:`. [`AGENTS.md`](AGENTS.md) describes its format.
+
+## Development
+
+```bash
+npm test          # unit tests (vitest)
+npm run check     # spellcheck, lint, format check and type check
+npm run build     # production build of the browser app to dist/
+```
+
+The OCR tests run with `uv run pytest` from `ocr-python/`. Their fixtures, screenshots with their expected YAML, are in `ocr-python/tests/fixtures/`.
+
+## Project structure
 
 ```
-make_mathdoku_slides.py        # YAML -> Google Slides generator (thin wrapper)
-ocr_mathdoku.py                # Screenshot -> YAML OCR
-apps-script/                   # Bound Apps Script files
-  Code.gs                      # Menu, helpers, importPuzzle (grid generation)
-  Enter.gs                     # Enter command
-  MakeNextSlide.gs             # MakeNextSlide command
-  EnterDialog.html             # Enter dialog UI
-  appsscript.json              # Apps Script manifest
-tests/fixtures/                # Test YAML specs and screenshots
+ocr-python/        Screenshot -> puzzle YAML (OpenCV + Tesseract), with its tests and fixtures
+scripts/           CLI entry points: init-solution, edit-solution, export-html, build
+src/Puzzle.ts      Puzzle model and the strategy loop
+src/strategies/    Solving strategies, one per file
+src/SvgRenderer.ts SVG slide rendering
+src/app/           Browser app: Reveal.js deck, edit panel, auto-save, export
+__tests__/         Unit tests
 ```
 
 ## See also

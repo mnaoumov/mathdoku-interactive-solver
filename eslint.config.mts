@@ -1,5 +1,4 @@
-// ESLint configuration -- based on obsidian-dev-utils strict config,
-// Adapted for Google Apps Script (no modules, global scope).
+// ESLint configuration -- based on obsidian-dev-utils strict config.
 // Omitted from obsidian-dev-utils: import-x, modules-newlines, obsidian plugin (not applicable).
 
 import commentsConfigs from '@eslint-community/eslint-plugin-eslint-comments/configs';

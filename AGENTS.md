@@ -8,7 +8,7 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 
 ### Pipeline
 
-1. **OCR** (`ocr/ocr_mathdoku.py`): Screenshot -> YAML puzzle spec
+1. **OCR** (`ocr-python/ocr_mathdoku.py`): Screenshot -> YAML puzzle spec
 2. **Create Solution** (`npm run init-solution`): Puzzle YAML -> solution YAML (runs init + auto strategies)
 3. **Browser App** (`npm run edit-solution`): Load solution YAML -> interactive solving with Reveal.js slides -> save updated solution YAML
 4. **Export HTML** (`npm run export-html`): Solution YAML -> self-contained Reveal.js HTML (Node.js, no browser)
@@ -22,13 +22,12 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 **Phase 2 — Interactive Solving (browser app):**
 1. `npm run edit-solution -- path/to/solution.yaml` — opens browser app with solution pre-loaded
 2. Replays recorded steps, then user continues solving: click cells to edit, automated strategies run after each action, undo mistakes
-3. "Save YAML" button downloads updated solution YAML; auto-saved to localStorage continuously
+3. Every change is saved back to the solution YAML file (POST to `/api/solution` on the edit-solution dev server) and to localStorage
 
 **Phase 3 — Export (static presentation):**
 1. `npm run export-html -- path/to/solution.yaml` — generates HTML from solution YAML (Node.js, no browser)
-2. Or click "Export" in the browser app
-3. Produces a self-contained Reveal.js HTML file (CSS/JS from CDN, music from GitHub URL) with all SVG slides + visible solve notes
-4. Open the exported file to present, record video, archive
+2. Produces a self-contained Reveal.js HTML file (CSS/JS from CDN, music from GitHub URL) with all SVG slides + visible solve notes
+3. Open the exported file to present, record video, archive
 
 ### Key Files
 
@@ -42,20 +41,20 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 - `src/solutionCommand.ts` - SolutionCommand schema/type, `buildCommand()` (CellChange[] -> SolutionCommand object)
 - `src/SolutionYaml.ts` - Solution YAML build/parse/replay: `buildSolutionYaml()`, `parseSolutionYaml()`, `puzzleJsonFromSolution()`, `replaySolution()`, `resolveCommand()` (SolutionCommand -> CellChange[])
 - `src/puzzleYamlParser.ts` - Shared YAML parsing: `buildPuzzleJson()`, `parseOperator()`, `YamlSpec`, `YamlCage`
-- `src/app/main.ts` - Browser entry: solution YAML loading, puzzle init, Reveal.js setup, keyboard shortcuts, undo, auto-save, Save YAML button
+- `src/app/main.ts` - Browser entry: solution YAML loading, puzzle init, Reveal.js setup, keyboard shortcuts, undo, auto-save (localStorage + POST to `/api/solution`)
 - `src/solutionCount.ts` - Spec sanity check: `countSolutions()` counts solutions up to two by a cage-by-cage backtracking search (fewest compatible tuples first) with a time limit, returning `SolutionCountStatus` (`Unique`, `None`, `Multiple`, `InvalidLayout`, `TimedOut`); `formatSolutionCountWarning()` builds the CLI warning. It works on the raw cages only, never on a `Puzzle`, so it makes no eliminations and no slides (the Traceability Rule does not apply to it)
 - `scripts/init-solution.ts` - CLI: puzzle YAML -> solution YAML (runs the solution count check, then init + auto strategies in Node.js, stores all steps as command objects)
 - `scripts/edit-solution.ts` - CLI: starts Vite dev server with solution YAML served at `/api/solution`
 - `scripts/export-html.ts` - CLI: solution YAML -> self-contained Reveal.js HTML (Node.js, no browser)
 - `src/app/RevealApp.ts` - Reveal.js deck management: `initializeReveal()`, `addSlides()`, `removeAfter()`, `navigateToLast()`
 - `src/app/EditPanel.ts` - Click-to-select cell editing panel with operation queue; builds CellChange[] directly (no string parsing)
-- `src/app/ExportService.ts` - Export HTML: `generateHtml()` (pure function) + `exportPresentation()` (browser download). Music from GitHub URL.
+- `src/app/ExportService.ts` - Export HTML: `generateHtml()` (pure function) + `exportPresentation()` (browser download; no toolbar button calls it today). Music from GitHub URL.
 - `src/app/StorageService.ts` - localStorage auto-save/restore (keyed by puzzle title)
 - `src/app/index.html` - App HTML shell (Reveal.js container + toolbar)
 - `src/app/style.css` - App styles (edit panel, cell overlays, toolbar)
 - `src/app/reveal.js.d.ts` - Type declarations for reveal.js module
-- `ocr/ocr_mathdoku.py` - OCR: uses OpenCV + Tesseract to extract puzzle from screenshot
-- `tests/fixtures/` - YAML specs and reference images for various puzzles
+- `ocr-python/ocr_mathdoku.py` - OCR: uses OpenCV + Tesseract to extract puzzle from screenshot
+- `ocr-python/tests/fixtures/` - screenshots with their expected YAML specs (OCR test fixtures, also usable as puzzle inputs)
 
 ### SVG Rendering (`SvgRenderer.ts`)
 
@@ -161,8 +160,8 @@ Cage operators use the `Operator` string enum (in `Puzzle.ts`): `Plus = '+'`, `M
 - Edit solution: `npm run edit-solution -- path/to/solution.yaml`
 - Export HTML: `npm run export-html -- path/to/solution.yaml`
 - Build for production: `npm run build`
-- Run OCR: `npm run ocrMathdoku screenshot.png`
-- YAML fixtures go in `tests/fixtures/`
+- Run OCR: `uv run --project ocr-python python ocr-python/ocr_mathdoku.py screenshot.png`
+- YAML fixtures go in `ocr-python/tests/fixtures/`
 - Grid sizes 4-9 supported, each with a hardcoded layout profile in `LAYOUT_PROFILES` (in `layoutProfiles.ts`)
 - Color constants defined in `layoutProfiles.ts`
 - Font: "Segoe UI" for title, labels, values, notes; "Consolas" for candidates (per layout spec)
@@ -229,7 +228,7 @@ Slide 0 = initial grid (no step). Step N (1-based) -> slides `2N-1` (pending) an
 ## Testing
 
 - `npm test` runs vitest unit tests for Puzzle logic, strategies, parsers, combinatorics, cage constraints
-- `uv run pytest` runs OCR tests. Don't run them unless OCR code changed.
+- `uv run pytest` (from `ocr-python/`) runs OCR tests. Don't run them unless OCR code changed.
 - For rendering changes, test manually: run `npm run edit-solution -- path/to/solution.yaml`, verify in the browser.
 - `TrackingRenderer` (in `__tests__/puzzleTestHelper.ts`) is the test double for `PuzzleRenderer` — tracks `notesBySlide`, `commandsBySlide`, `slideCount`, `slides`, and has a configurable `isLastSlide` flag for guard testing.
 - `createTestPuzzle()` accepts an optional `renderer` parameter to inject a `TrackingRenderer` the test holds a reference to (avoids `as TrackingRenderer` casts).
