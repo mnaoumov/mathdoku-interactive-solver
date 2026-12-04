@@ -1,5 +1,7 @@
 # Mathdoku OCR Slides Generator
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![License](https://img.shields.io/github/license/mnaoumov/mathdoku-ocr-slides-generator)](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/blob/main/LICENSE)
+
 Solve [Mathdoku](https://www.mathdoku.com/) puzzles step by step, and turn each solve into a slide presentation. Each deduction comes with a note a person can check by eye.
 
 It runs in three steps:
@@ -135,3 +137,7 @@ Last searched for similar tools on 2026-12-03.
 Open issues through the [issue forms](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/issues/new/choose), not as blank issues.
 
 Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.
+
+## License
+
+[MIT](LICENSE)
