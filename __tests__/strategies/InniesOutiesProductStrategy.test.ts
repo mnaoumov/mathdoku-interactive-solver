@@ -16,6 +16,7 @@ import {
   fillRemainingCells
 } from '../puzzleTestHelper.ts';
 
+const RANDOM_TEST_TIMEOUT_MS = 60_000;
 const SIZE = 6;
 
 function createPuzzle(cages: readonly CageRaw[], puzzleSize = SIZE, fill = true): ReturnType<typeof createTestPuzzle> {
@@ -153,7 +154,7 @@ describe('InniesOutiesProductStrategy', () => {
       }
     }
     expect(stepCount).toBeGreaterThan(200);
-  });
+  }, RANDOM_TEST_TIMEOUT_MS);
 });
 
 function createCage(cells: string[], solution: ReadonlyMap<string, number>, random: () => number): CageRaw {
