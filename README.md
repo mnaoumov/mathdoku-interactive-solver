@@ -1,20 +1,18 @@
-# Mathdoku OCR Slides Generator
+# Mathdoku Interactive Solver
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![License](https://img.shields.io/github/license/mnaoumov/mathdoku-ocr-slides-generator)](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mnaoumov) [![License](https://img.shields.io/github/license/mnaoumov/mathdoku-interactive-solver)](https://github.com/mnaoumov/mathdoku-interactive-solver/blob/main/LICENSE)
 
-Solve [Mathdoku](https://www.mathdoku.com/) puzzles step by step, and turn each solve into a slide presentation. Each deduction comes with a note a person can check by eye.
+Solve [Mathdoku](https://www.mathdoku.com/) puzzles step by step, and present each solve as slides. Each deduction comes with a note a person can check by eye.
 
-It runs in three steps:
+It runs in three steps, from a YAML puzzle spec. [`mathdoku-ocr`](https://github.com/mnaoumov/mathdoku-ocr) writes that spec from a puzzle screenshot, or you can write it by hand.
 
-1. OCR reads a puzzle screenshot into a YAML puzzle spec.
-2. The solver turns the spec into a solution YAML and records every step it can deduce. A browser app lets you add steps by hand and replays the whole solve as [Reveal.js](https://revealjs.com/) slides.
+1. The solver turns the spec into a solution YAML and records every step it can deduce.
+2. A browser app lets you add steps by hand and replays the whole solve as [Reveal.js](https://revealjs.com/) slides.
 3. Export writes the slides to one HTML file that you can present, record or archive.
 
 ## Prerequisites
 
-1. [Node.js](https://nodejs.org/) with npm, for the solver, the browser app and the export.
-2. [uv](https://docs.astral.sh/uv/) and Python 3.10 or later, for the OCR.
-3. [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) on the `PATH`, for the OCR.
+1. [Node.js](https://nodejs.org/) with npm.
 
 ## Setup
 
@@ -22,17 +20,11 @@ It runs in three steps:
 npm install
 ```
 
-The OCR has its own Python project in `ocr-python/`. `uv run` installs its dependencies on first use.
-
 ## Usage
 
-### 1. OCR a puzzle screenshot
+### 1. Get a puzzle spec
 
-```bash
-uv run --project ocr-python python ocr-python/ocr_mathdoku.py screenshot.png
-```
-
-This writes `screenshot.yaml` next to the image. It holds the grid size, the cages, and whether the puzzle shows operators. Pass `--debug` to save debug images. The OCR leaves `difficulty: '?'` for you to fill in.
+Read a screenshot with [`mathdoku-ocr`](https://github.com/mnaoumov/mathdoku-ocr), which writes `screenshot.yaml`, or write the spec by hand (see [Puzzle YAML](#puzzle-yaml)).
 
 ### 2. Create the solution
 
@@ -91,6 +83,8 @@ cages:
 
 A cell is named by its column letter and row number, so `A1` is column A, row 1.
 
+[`puzzle.schema.json`](puzzle.schema.json) is the written contract for this format, as a JSON Schema. Its canonical copy lives in `mathdoku-ocr`, and this copy must stay identical. The tests check every sample in `samples/` against it, and parse each one. The samples are copies of the OCR's test fixtures.
+
 The solution YAML holds this puzzle under `puzzle:` and every step under `steps:`. [`AGENTS.md`](AGENTS.md) describes its format.
 
 ## Development
@@ -101,12 +95,11 @@ npm run check     # spellcheck, lint, format check and type check
 npm run build     # production build of the browser app to dist/
 ```
 
-The OCR tests run with `uv run pytest` from `ocr-python/`. Their fixtures, screenshots with their expected YAML, are in `ocr-python/tests/fixtures/`.
-
 ## Project structure
 
 ```
-ocr-python/        Screenshot -> puzzle YAML (OpenCV + Tesseract), with its tests and fixtures
+puzzle.schema.json JSON Schema of the puzzle YAML (copy of mathdoku-ocr's)
+samples/           Puzzle specs shared with mathdoku-ocr
 scripts/           CLI entry points: init-solution, edit-solution, export-html, build
 src/Puzzle.ts      Puzzle model and the strategy loop
 src/strategies/    Solving strategies, one per file
@@ -117,26 +110,27 @@ __tests__/         Unit tests
 
 ## See also
 
-| Tool | Features | How Mathdoku OCR Slides Generator differs |
+| Tool | Features | How Mathdoku Interactive Solver differs |
 | --- | --- | --- |
-| [`anydoku-sudoku-solver`](https://github.com/MarcoVad/anydoku-sudoku-solver) | Console solver for many Sudoku types, Calcudoku included; deduction first, then guessing | Covers Mathdoku only; adds: screenshot OCR, an explanation per step, slides; omits: other Sudoku types, guessing |
+| [`anydoku-sudoku-solver`](https://github.com/MarcoVad/anydoku-sudoku-solver) | Console solver for many Sudoku types, Calcudoku included; deduction first, then guessing | Covers Mathdoku only; adds: screenshot OCR (through mathdoku-ocr), an explanation per step, slides; omits: other Sudoku types, guessing |
 | [`calcudoku`](https://github.com/orottier/calcudoku) | Reads a Calcudoku from an image with OpenCV and Tesseract; solves it | Same input; adds: grid size detection, an explanation per step, interactive solving, slides |
 | [`Calcudoku`](https://github.com/sen-ltd/calcudoku) | Browser game; generated puzzles; hints from a ladder of techniques; hidden operators | Solves puzzles from screenshots instead of generated ones; adds: an explanation per step, slides; omits: puzzle generation, trying out a value |
 | [`Gauguin`](https://gauguin.app/) | Android game with generated calculation grids | Solves and presents puzzles instead of a game to play; omits: puzzle generation, mobile app |
-| [`KenKen Solver`](https://www.cachesleuth.com/kenken.html) (CacheSleuth) | Solves by backtracking, 3 x 3 to 7 x 7; reports a puzzle with several solutions; share link | Solves by logic instead of backtracking; adds: screenshot OCR, an explanation per step, grids up to 9 x 9, slides; omits: the check for several solutions, share link |
-| [`KenKen Solver`](https://billabob.github.io/kenkensolver/kenkensolver.html) (billabob) | Solves and rates puzzles step by step; hints; batch mode; puzzle import; more operations, such as modulus | Same goal of solving by logic; adds: screenshot OCR, manual steps with notes, slides; omits: rating, batch mode, the extra operations |
-| [`KenKen Solver`](https://www.sudokuwiki.org/KenKen6x6.aspx) (SudokuWiki) | Solves 6 x 6 puzzles step by step; a long list of techniques, up to forcing chains | Same goal of solving by logic; adds: grids from 4 x 4 to 9 x 9, unknown operators, screenshot OCR, slides; omits: chains |
+| [`KenKen Solver`](https://www.cachesleuth.com/kenken.html) (CacheSleuth) | Solves by backtracking, 3 x 3 to 7 x 7; reports a puzzle with several solutions; share link | Solves by logic instead of backtracking; adds: screenshot OCR (through mathdoku-ocr), an explanation per step, grids up to 9 x 9, slides; omits: the check for several solutions, share link |
+| [`KenKen Solver`](https://billabob.github.io/kenkensolver/kenkensolver.html) (billabob) | Solves and rates puzzles step by step; hints; batch mode; puzzle import; more operations, such as modulus | Same goal of solving by logic; adds: screenshot OCR (through mathdoku-ocr), manual steps with notes, slides; omits: rating, batch mode, the extra operations |
+| [`KenKen Solver`](https://www.sudokuwiki.org/KenKen6x6.aspx) (SudokuWiki) | Solves 6 x 6 puzzles step by step; a long list of techniques, up to forcing chains | Same goal of solving by logic; adds: grids from 4 x 4 to 9 x 9, unknown operators, screenshot OCR (through mathdoku-ocr), slides; omits: chains |
 | [`kenken.gg`](https://kenken.gg/) | Solves puzzles in the browser; reads a puzzle from a photo | Explains each step instead of giving the answer; reads screenshots, not photos; adds: slides |
 | [`kenken-solver`](https://github.com/vivaansinghvi07/kenken-solver) | Reads a puzzle from an image; solves it by backtracking; writes the answer onto the image | Same input; adds: an explanation per step, interactive solving, slides; omits: writing on the original image |
+| [`Mathdoku OCR`](https://github.com/mnaoumov/mathdoku-ocr) (my tool) | Reads a puzzle screenshot into the YAML puzzle spec | Solves the spec that it writes; omits: reading screenshots
 | [`Mathdoku Online Calculator`](https://github.com/mnaoumov/mathdoku-online-calculator) (my tool) | Lists every number combination for one cage; possible values per cell | Solves whole puzzles instead of one cage; omits: the list of combinations for any cage shape |
 
 Last searched for similar tools on 2026-12-03.
 
 ## Filing an issue (for AI agents and humans)
 
-Open issues through the [issue forms](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/issues/new/choose), not as blank issues.
+Open issues through the [issue forms](https://github.com/mnaoumov/mathdoku-interactive-solver/issues/new/choose), not as blank issues.
 
-Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.
+Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/mathdoku-interactive-solver/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.
 
 ## License
 

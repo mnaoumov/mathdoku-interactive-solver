@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/mnaoumov/mathdoku-ocr/main/puzzle.schema.json",
+  "title": "Mathdoku puzzle spec",
+  "description": "A Mathdoku puzzle as YAML: the grid size and its cages. mathdoku-ocr writes it from a screenshot, and mathdoku-interactive-solver reads it. This file is the contract between them: the copy in mathdoku-ocr is canonical, and mathdoku-interactive-solver keeps an identical copy.",
+  "type": "object",
+  "required": ["size", "cages"],
+  "additionalProperties": false,
+  "properties": {
+    "size": {
+      "description": "The grid is size x size. Columns are A, B, C, ...; rows are 1, 2, 3, ...",
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 9
+    },
+    "difficulty": {
+      "description": "The difficulty the puzzle app shows. The OCR cannot read it and writes \"?\".",
+      "type": ["integer", "string"]
+    },
+    "hasOperators": {
+      "description": "Whether the puzzle shows the cage operators. Defaults to true. When false, multi-cell cages carry no op.",
+      "type": "boolean"
+    },
+    "title": {
+      "description": "Slide title. The solver derives one from the file name when it is missing.",
+      "type": "string"
+    },
+    "meta": {
+      "description": "Line under the title. The solver derives one from size, difficulty and hasOperators when it is missing.",
+      "type": "string"
+    },
+    "cages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/cage" }
+    }
+  },
+  "$defs": {
+    "cell": {
+      "description": "A cell: column letter, then row number, such as A1 or F6.",
+      "type": "string",
+      "pattern": "^[A-Ia-i][1-9]$"
+    },
+    "operator": {
+      "description": "+, -, x (or *) and /. Omitted for a single-cell cage and in puzzles without operators.",
+      "type": "string",
+      "enum": ["+", "-", "x", "*", "/"]
+    },
+    "cage": {
+      "type": "object",
+      "required": ["cells", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/cell" }
+        },
+        "value": {
+          "description": "The cage target.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "op": { "$ref": "#/$defs/operator" },
+        "operator": { "$ref": "#/$defs/operator" }
+      }
+    }
+  }
+}

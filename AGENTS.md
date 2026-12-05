@@ -1,14 +1,14 @@
-# Mathdoku OCR + Reveal.js Solver
+# Mathdoku Interactive Solver
 
 ## Project Goal
 
-Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. The workflow is: OCR a puzzle screenshot -> YAML spec -> create solution YAML -> solve interactively -> export static HTML presentation for recording/archival.
+Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. The workflow is: YAML puzzle spec (written by `mathdoku-ocr` from a screenshot, https://github.com/mnaoumov/mathdoku-ocr, which was split from this repo, or by hand) -> create solution YAML -> solve interactively -> export static HTML presentation for recording/archival.
 
 ## Architecture
 
 ### Pipeline
 
-1. **OCR** (`ocr-python/ocr_mathdoku.py`): Screenshot -> YAML puzzle spec
+1. **Puzzle spec**: from `mathdoku-ocr` (screenshot -> YAML) or by hand; `puzzle.schema.json` is the contract
 2. **Create Solution** (`npm run init-solution`): Puzzle YAML -> solution YAML (runs init + auto strategies)
 3. **Browser App** (`npm run edit-solution`): Load solution YAML -> interactive solving with Reveal.js slides -> save updated solution YAML
 4. **Export HTML** (`npm run export-html`): Solution YAML -> self-contained Reveal.js HTML (Node.js, no browser)
@@ -53,8 +53,9 @@ Interactive browser-based Mathdoku puzzle solver with Reveal.js presentations. T
 - `src/app/index.html` - App HTML shell (Reveal.js container + toolbar)
 - `src/app/style.css` - App styles (edit panel, cell overlays, toolbar)
 - `src/app/reveal.js.d.ts` - Type declarations for reveal.js module
-- `ocr-python/ocr_mathdoku.py` - OCR: uses OpenCV + Tesseract to extract puzzle from screenshot
-- `ocr-python/tests/fixtures/` - screenshots with their expected YAML specs (OCR test fixtures, also usable as puzzle inputs)
+- `puzzle.schema.json` - JSON Schema (draft 2020-12) of the puzzle YAML, the contract with `mathdoku-ocr`. Its canonical copy is in `mathdoku-ocr`; this copy must stay byte-identical, and a format change edits both in the same sitting
+- `samples/` - puzzle specs shared with `mathdoku-ocr` (copies of its `tests/fixtures/*.yaml`), usable as puzzle inputs
+- `__tests__/puzzleSchema.test.ts` - validates every sample against the schema (ajv) and parses it with `buildPuzzleJson`; checks the schema's `$id` is the canonical URL
 
 ### SVG Rendering (`SvgRenderer.ts`)
 
@@ -152,7 +153,7 @@ This is enforced structurally: `StrategyResult.changeGroups` is an array of `Cha
 
 ### Operator enum
 
-Cage operators use the `Operator` string enum (in `Puzzle.ts`): `Plus = '+'`, `Minus = '-'`, `Times = 'x'`, `Divide = '/'`, `Exact = '='`, `Unknown = '?'`. The OCR normalizes all Unicode variants (x, /, etc.) to these four known operators before writing YAML. `Operator.Exact` is for single-cell cages where the cell value equals the cage value directly (no mathematical operation). `Operator.Unknown` is an internal sentinel for multi-cell cages without a specified operator (puzzles with `hasOperators: false`); it never appears in YAML. Neither `Exact` nor `Unknown` appear in YAML; the zod schema defaults missing operators to `Unknown`. `CageRaw.operator` and `Cage.operator` are always `Operator` (never `undefined`).
+Cage operators use the `Operator` string enum (in `Puzzle.ts`): `Plus = '+'`, `Minus = '-'`, `Times = 'x'`, `Divide = '/'`, `Exact = '='`, `Unknown = '?'`. `mathdoku-ocr` normalizes all Unicode variants (x, /, etc.) to these four known operators before writing YAML. `Operator.Exact` is for single-cell cages where the cell value equals the cage value directly (no mathematical operation). `Operator.Unknown` is an internal sentinel for multi-cell cages without a specified operator (puzzles with `hasOperators: false`); it never appears in YAML. Neither `Exact` nor `Unknown` appear in YAML; the zod schema defaults missing operators to `Unknown`. `CageRaw.operator` and `Cage.operator` are always `Operator` (never `undefined`).
 
 `Cage.deducedOperator` is a mutable cache field set by `getEffectiveOperator()` when operator deduction succeeds. Only non-Unknown results are cached (Unknown means "try again later"). All strategies use `getEffectiveOperator(cage, puzzleSize)` instead of calling `deduceOperator` directly.
 
@@ -160,8 +161,7 @@ Cage operators use the `Operator` string enum (in `Puzzle.ts`): `Plus = '+'`, `M
 - Edit solution: `npm run edit-solution -- path/to/solution.yaml`
 - Export HTML: `npm run export-html -- path/to/solution.yaml`
 - Build for production: `npm run build`
-- Run OCR: `uv run --project ocr-python python ocr-python/ocr_mathdoku.py screenshot.png`
-- YAML fixtures go in `ocr-python/tests/fixtures/`
+- Puzzle samples go in `samples/` (OCR fixtures go in `mathdoku-ocr`'s `tests/fixtures/`)
 - Grid sizes 4-9 supported, each with a hardcoded layout profile in `LAYOUT_PROFILES` (in `layoutProfiles.ts`)
 - Color constants defined in `layoutProfiles.ts`
 - Font: "Segoe UI" for title, labels, values, notes; "Consolas" for candidates (per layout spec)
@@ -228,7 +228,6 @@ Slide 0 = initial grid (no step). Step N (1-based) -> slides `2N-1` (pending) an
 ## Testing
 
 - `npm test` runs vitest unit tests for Puzzle logic, strategies, parsers, combinatorics, cage constraints
-- `uv run pytest` (from `ocr-python/`) runs OCR tests. Don't run them unless OCR code changed.
 - For rendering changes, test manually: run `npm run edit-solution -- path/to/solution.yaml`, verify in the browser.
 - `TrackingRenderer` (in `__tests__/puzzleTestHelper.ts`) is the test double for `PuzzleRenderer` — tracks `notesBySlide`, `commandsBySlide`, `slideCount`, `slides`, and has a configurable `isLastSlide` flag for guard testing.
 - `createTestPuzzle()` accepts an optional `renderer` parameter to inject a `TrackingRenderer` the test holds a reference to (avoids `as TrackingRenderer` casts).
@@ -239,9 +238,7 @@ After every confirmed change, keep this file (`AGENTS.md`) in sync with the curr
 
 ## Dependencies
 
-- Node: js-yaml, reveal.js, zod (runtime); typescript, eslint, cspell, vite (dev) — see `package.json`
-- Python: opencv-python, numpy, pytesseract, pyyaml — see `pyproject.toml`
-- System: Tesseract OCR
+- Node: js-yaml, reveal.js, zod (runtime); typescript, eslint, cspell, vite, ajv (dev) — see `package.json`
 
 ---
 
@@ -340,6 +337,6 @@ All linear dimensions in the table are **in inches** unless marked as pt. Fracti
 
 ## Filing an issue (for AI agents and humans)
 
-Open issues through the [issue forms](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/issues/new/choose), not as blank issues.
+Open issues through the [issue forms](https://github.com/mnaoumov/mathdoku-interactive-solver/issues/new/choose), not as blank issues.
 
-Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/mathdoku-ocr-slides-generator/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.
+Filing from the CLI or the API (`gh issue create --body`, or an AI agent filing for you) skips the form, and `gh issue create --template` cannot load an issue form. In that case, open the matching form in [`.github/ISSUE_TEMPLATE/`](https://github.com/mnaoumov/mathdoku-interactive-solver/tree/HEAD/.github/ISSUE_TEMPLATE), copy every field as a `### <label>` heading in the form's order, and fill in each one. Always state the version you used and your operating system.

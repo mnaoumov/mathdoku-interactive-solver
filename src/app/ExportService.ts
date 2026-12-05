@@ -10,7 +10,7 @@ const REVEAL_CDN = 'https://cdn.jsdelivr.net/npm/reveal.js@5';
 const REVEAL_DIST = `${REVEAL_CDN}/dist`;
 // Avoid literal </script> inside template literal (would prematurely close the outer script)
 const CLOSE_SCRIPT = ['<', '/script>'].join('');
-const MUSIC_URL = 'https://github.com/mnaoumov/mathdoku-ocr-slides-generator/raw/refs/heads/master/assets/music.mp3';
+const MUSIC_URL = 'https://github.com/mnaoumov/mathdoku-interactive-solver/raw/refs/heads/main/assets/music.mp3';
 const SVG_CLOSE_TAG = '</svg>';
 
 export interface ExportParams {
