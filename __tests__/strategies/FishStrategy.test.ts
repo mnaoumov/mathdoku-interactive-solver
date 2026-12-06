@@ -6,7 +6,10 @@ import {
 
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { FishStrategy } from '../../src/strategies/FishStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -65,7 +68,7 @@ describe('FishStrategy', () => {
       );
       expect(matchingGroup).toBeDefined();
 
-      const changes = ensureNonNullable(matchingGroup).changes as CandidatesStrikethrough[];
+      const changes = ensureInstancesOf(ensureNonNullable(matchingGroup).changes, CandidatesStrikethrough);
       const affectedCells = changes.map((c) => c.cell.ref).sort();
       expect(affectedCells).toEqual(['B1', 'B3', 'D1', 'D3']);
       for (const change of changes) {
@@ -115,7 +118,7 @@ describe('FishStrategy', () => {
       );
       expect(matchingGroup).toBeDefined();
 
-      const changes = ensureNonNullable(matchingGroup).changes as CandidatesStrikethrough[];
+      const changes = ensureInstancesOf(ensureNonNullable(matchingGroup).changes, CandidatesStrikethrough);
       const affectedCells = changes.map((c) => c.cell.ref).sort();
       expect(affectedCells).toEqual(['A2', 'A4', 'C2', 'C4']);
       for (const change of changes) {
@@ -279,7 +282,7 @@ describe('FishStrategy', () => {
       );
       expect(matchingGroup).toBeDefined();
 
-      const changes = ensureNonNullable(matchingGroup).changes as CandidatesStrikethrough[];
+      const changes = ensureInstancesOf(ensureNonNullable(matchingGroup).changes, CandidatesStrikethrough);
       // Should eliminate 1 from A2, A4, A6, C2, C4, C6, E2, E4, E6
       const affectedCells = changes.map((c) => c.cell.ref).sort();
       expect(affectedCells).toEqual(['A2', 'A4', 'A6', 'C2', 'C4', 'C6', 'E2', 'E4', 'E6']);

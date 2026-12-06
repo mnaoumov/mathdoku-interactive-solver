@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { HiddenSetStrategy } from '../../src/strategies/HiddenSetStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -44,14 +47,20 @@ describe('HiddenSetStrategy', () => {
       const r = ensureNonNullable(result);
       const changes = r.changeGroups.flatMap((g) => g.changes);
 
-      const a1Changes = changes.filter(
-        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-      ) as CandidatesStrikethrough[];
+      const a1Changes = ensureInstancesOf(
+        changes.filter(
+          (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+        ),
+        CandidatesStrikethrough
+      );
       expect(a1Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
 
-      const b1Changes = changes.filter(
-        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-      ) as CandidatesStrikethrough[];
+      const b1Changes = ensureInstancesOf(
+        changes.filter(
+          (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+        ),
+        CandidatesStrikethrough
+      );
       expect(b1Changes.flatMap((c) => [...c.values])).toEqual([3]);
     });
 
@@ -128,19 +137,28 @@ describe('HiddenSetStrategy', () => {
       const r = ensureNonNullable(result);
       const changes = r.changeGroups.flatMap((g) => g.changes);
 
-      const a1Changes = changes.filter(
-        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-      ) as CandidatesStrikethrough[];
+      const a1Changes = ensureInstancesOf(
+        changes.filter(
+          (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+        ),
+        CandidatesStrikethrough
+      );
       expect(a1Changes.flatMap((c) => [...c.values])).toEqual([4, 5]);
 
-      const b1Changes = changes.filter(
-        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-      ) as CandidatesStrikethrough[];
+      const b1Changes = ensureInstancesOf(
+        changes.filter(
+          (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+        ),
+        CandidatesStrikethrough
+      );
       expect(b1Changes.flatMap((c) => [...c.values])).toEqual([4, 5]);
 
-      const c1Changes = changes.filter(
-        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
-      ) as CandidatesStrikethrough[];
+      const c1Changes = ensureInstancesOf(
+        changes.filter(
+          (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
+        ),
+        CandidatesStrikethrough
+      );
       expect(c1Changes.flatMap((c) => [...c.values])).toEqual([4, 5]);
 
       const reasons = r.changeGroups.map((g) => g.reason);

@@ -9,7 +9,10 @@ import type { CageRaw } from '../../src/Puzzle.ts';
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { ParityStrategy } from '../../src/strategies/ParityStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstanceOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -123,7 +126,7 @@ describe('ParityStrategy', () => {
         stepCount++;
         for (const change of result.changeGroups.flatMap((g) => g.changes)) {
           expect(change).toBeInstanceOf(CandidatesStrikethrough);
-          expect((change as CandidatesStrikethrough).values, result.details).not.toContain(solution.get(change.cell.ref));
+          expect(ensureInstanceOf(change, CandidatesStrikethrough).values, result.details).not.toContain(solution.get(change.cell.ref));
           change.applyToModel();
         }
       }

@@ -25,6 +25,7 @@ import {
   createStrategies
 } from '../src/strategies/createDefaultStrategies.ts';
 import { SvgRenderer } from '../src/SvgRenderer.ts';
+import { ensureInstanceOf } from '../src/typeGuards.ts';
 import { createTestPuzzle } from './puzzleTestHelper.ts';
 
 const SIZE_4_PUZZLE_JSON = parsePuzzleJson({
@@ -341,7 +342,7 @@ describe('resolveCommand', () => {
     const changes = resolveCommand(puzzle, { A1: 12 });
     expect(changes).toHaveLength(1);
     expect(changes[0]).toBeInstanceOf(CandidatesChange);
-    expect((changes[0] as CandidatesChange).values).toEqual([1, 2]);
+    expect(ensureInstanceOf(changes[0], CandidatesChange).values).toEqual([1, 2]);
   });
 
   it('resolves strikethrough command', () => {
@@ -351,7 +352,7 @@ describe('resolveCommand', () => {
     const changes = resolveCommand(puzzle, { A1: -2 });
     expect(changes).toHaveLength(1);
     expect(changes[0]).toBeInstanceOf(CandidatesStrikethrough);
-    expect((changes[0] as CandidatesStrikethrough).values).toEqual([2]);
+    expect(ensureInstanceOf(changes[0], CandidatesStrikethrough).values).toEqual([2]);
   });
 
   it('resolves range selector', () => {
@@ -369,7 +370,7 @@ describe('resolveCommand', () => {
 
     const changes = resolveCommand(puzzle, { '@A1': 12 });
     expect(changes).toHaveLength(2);
-    const refs = changes.map((c) => (c as CandidatesChange).cell.ref);
+    const refs = changes.map((c) => ensureInstanceOf(c, CandidatesChange).cell.ref);
     expect(refs).toContain('A1');
     expect(refs).toContain('B1');
   });
@@ -379,7 +380,7 @@ describe('resolveCommand', () => {
 
     const changes = resolveCommand(puzzle, { '(A1 B2)': 12 });
     expect(changes).toHaveLength(2);
-    const refs = changes.map((c) => (c as CandidatesChange).cell.ref);
+    const refs = changes.map((c) => ensureInstanceOf(c, CandidatesChange).cell.ref);
     expect(refs).toContain('A1');
     expect(refs).toContain('B2');
   });

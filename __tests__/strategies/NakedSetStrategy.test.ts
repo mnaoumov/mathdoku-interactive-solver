@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { NakedSetStrategy } from '../../src/strategies/NakedSetStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import { createTestPuzzle } from '../puzzleTestHelper.ts';
 
 describe('NakedSetStrategy', () => {
@@ -48,9 +51,12 @@ describe('NakedSetStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const c1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
-    ) as CandidatesStrikethrough[];
+    const c1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(c1Changes.length).toBeGreaterThan(0);
     const eliminatedValues = c1Changes.flatMap((c) => [...c.values]);
     expect(eliminatedValues).toContain(1);

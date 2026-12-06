@@ -24,7 +24,7 @@ async function main(): Promise<void> {
     build: {
       emptyOutDir: true,
       outDir: resolve(ROOT, 'dist'),
-      rollupOptions: {
+      rolldownOptions: {
         input: resolve(APP_SRC, 'index.html')
       }
     },

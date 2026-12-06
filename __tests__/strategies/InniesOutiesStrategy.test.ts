@@ -8,7 +8,10 @@ import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStriket
 import { ValueChange } from '../../src/cellChanges/ValueChange.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { InniesOutiesStrategy } from '../../src/strategies/InniesOutiesStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import { createTestPuzzle } from '../puzzleTestHelper.ts';
 
 describe('InniesOutiesStrategy', () => {
@@ -163,14 +166,20 @@ describe('InniesOutiesStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
   });
 
@@ -239,9 +248,12 @@ describe('InniesOutiesStrategy', () => {
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
     // A1 and B1 are unknown, sum must be 3, so max value is 2
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
   });
 
@@ -336,14 +348,20 @@ describe('InniesOutiesStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const c1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
-    ) as CandidatesStrikethrough[];
+    const c1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'C1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(c1Changes.flatMap((c) => [...c.values])).toEqual([1, 2]);
 
-    const d1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'D1'
-    ) as CandidatesStrikethrough[];
+    const d1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'D1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(d1Changes.flatMap((c) => [...c.values])).toEqual([1, 2]);
   });
 
@@ -380,9 +398,12 @@ describe('InniesOutiesStrategy', () => {
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
     // Column A: A4 is the single unknown, bounded range [1,2] → eliminate 3,4
-    const a4Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A4'
-    ) as CandidatesStrikethrough[];
+    const a4Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A4'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a4Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
   });
 
@@ -484,9 +505,12 @@ describe('InniesOutiesStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const d1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'D1'
-    ) as CandidatesStrikethrough[];
+    const d1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'D1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(d1Changes.flatMap((c) => [...c.values])).toEqual([4]);
   });
 
