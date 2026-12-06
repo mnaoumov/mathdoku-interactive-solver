@@ -10,7 +10,10 @@ import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStriket
 import { ValueChange } from '../../src/cellChanges/ValueChange.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { InniesOutiesProductStrategy } from '../../src/strategies/InniesOutiesProductStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstanceOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -50,7 +53,7 @@ describe('InniesOutiesProductStrategy', () => {
     const change = ensureNonNullable(group.changes[0]);
     expect(change).toBeInstanceOf(ValueChange);
     expect(change.cell.ref).toBe('F1');
-    expect((change as ValueChange).value).toBe(5);
+    expect(ensureInstanceOf(change, ValueChange).value).toBe(5);
     expect(group.reason).toBe('Row 1 720/(6@A1 x 24@D1)=5 (F1)');
   });
 

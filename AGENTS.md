@@ -243,6 +243,8 @@ After every confirmed change, keep this file (`AGENTS.md`) in sync with the curr
 ## Dependencies
 
 - Node: js-yaml, reveal.js, zod (runtime); typescript, eslint, cspell, vite, ajv (dev) — see `package.json`
+- `package-lock.json` is committed, so every install gets the same typescript-eslint and vite; it was gitignored once, and a fresh install then picked up new lint rules and a vite major that broke `npm run lint`
+- Narrow a `CellChange` (or any class instance) with `ensureInstanceOf` / `ensureInstancesOf` from `src/typeGuards.ts`, never an `as` cast: `@typescript-eslint/no-unsafe-class-instance-assignment` rejects the cast
 
 ---
 

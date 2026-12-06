@@ -5,26 +5,39 @@ import {
 } from 'vitest';
 
 import {
+  assertInstanceOf,
   assertNonNullable,
+  ensureInstanceOf,
+  ensureInstancesOf,
   ensureNonNullable
 } from '../src/typeGuards.ts';
+
+class Base {
+  public readonly id = 0;
+}
+
+class Derived extends Base {}
+
+function asOptional<T>(value: T): T | undefined {
+  return value;
+}
 
 describe('assertNonNullable', () => {
   it('passes for non-null values', () => {
     expect(() => {
-      assertNonNullable(42 as number | undefined);
+      assertNonNullable(asOptional(42));
     }).not.toThrow();
     expect(() => {
-      assertNonNullable('hello' as string | undefined);
+      assertNonNullable(asOptional('hello'));
     }).not.toThrow();
     expect(() => {
-      assertNonNullable(0 as number | undefined);
+      assertNonNullable(asOptional(0));
     }).not.toThrow();
     expect(() => {
-      assertNonNullable('' as string | undefined);
+      assertNonNullable(asOptional(''));
     }).not.toThrow();
     expect(() => {
-      assertNonNullable(false as boolean | undefined);
+      assertNonNullable(asOptional(false));
     }).not.toThrow();
   });
 
@@ -56,11 +69,11 @@ describe('assertNonNullable', () => {
 
 describe('ensureNonNullable', () => {
   it('returns the value for non-null inputs', () => {
-    expect(ensureNonNullable(42 as number | undefined)).toBe(42);
-    expect(ensureNonNullable('hello' as string | undefined)).toBe('hello');
-    expect(ensureNonNullable(0 as number | undefined)).toBe(0);
-    expect(ensureNonNullable('' as string | undefined)).toBe('');
-    expect(ensureNonNullable(false as boolean | undefined)).toBe(false);
+    expect(ensureNonNullable(asOptional(42))).toBe(42);
+    expect(ensureNonNullable(asOptional('hello'))).toBe('hello');
+    expect(ensureNonNullable(asOptional(0))).toBe(0);
+    expect(ensureNonNullable(asOptional(''))).toBe('');
+    expect(ensureNonNullable(asOptional(false))).toBe(false);
   });
 
   it('throws for null', () => {
@@ -73,5 +86,48 @@ describe('ensureNonNullable', () => {
 
   it('throws with custom string message', () => {
     expect(() => ensureNonNullable(null, 'custom')).toThrow('custom');
+  });
+});
+
+describe('assertInstanceOf', () => {
+  it('passes for an instance', () => {
+    expect(() => {
+      assertInstanceOf(new Derived(), Base);
+    }).not.toThrow();
+  });
+
+  it('throws for a value of another class', () => {
+    expect(() => {
+      assertInstanceOf(new Base(), Derived);
+    }).toThrow('Value is not an instance of Derived');
+  });
+
+  it('throws with custom Error', () => {
+    const error = new TypeError('type error');
+    expect(() => {
+      assertInstanceOf(null, Base, error);
+    }).toThrow(error);
+  });
+});
+
+describe('ensureInstanceOf', () => {
+  it('returns the instance', () => {
+    const value = new Derived();
+    expect(ensureInstanceOf(value, Derived)).toBe(value);
+  });
+
+  it('throws with custom string message', () => {
+    expect(() => ensureInstanceOf({}, Base, 'custom')).toThrow('custom');
+  });
+});
+
+describe('ensureInstancesOf', () => {
+  it('returns the instances', () => {
+    const values = [new Derived(), new Derived()];
+    expect(ensureInstancesOf(values, Base)).toEqual(values);
+  });
+
+  it('throws when one value is not an instance', () => {
+    expect(() => ensureInstancesOf([new Derived(), new Base()], Derived)).toThrow('Value is not an instance of Derived');
   });
 });

@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { RequiredCageCandidateStrategy } from '../../src/strategies/RequiredCageCandidateStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -39,16 +42,22 @@ describe('RequiredCageCandidateStrategy', () => {
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
     // Value 2 should be eliminated from C1 and D1
-    const eliminationOf2 = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.values.includes(2)
-    ) as CandidatesStrikethrough[];
+    const eliminationOf2 = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.values.includes(2)
+      ),
+      CandidatesStrikethrough
+    );
     const cellsLosing2 = eliminationOf2.map((c) => c.cell.ref).sort();
     expect(cellsLosing2).toEqual(['C1', 'D1']);
 
     // Value 4 should be eliminated from C1 and D1
-    const eliminationOf4 = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.values.includes(4)
-    ) as CandidatesStrikethrough[];
+    const eliminationOf4 = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.values.includes(4)
+      ),
+      CandidatesStrikethrough
+    );
     const cellsLosing4 = eliminationOf4.map((c) => c.cell.ref).sort();
     expect(cellsLosing4).toEqual(['C1', 'D1']);
   });
@@ -79,9 +88,12 @@ describe('RequiredCageCandidateStrategy', () => {
     expect(cellRefs).toContain('A4');
 
     for (const ref of ['A3', 'A4']) {
-      const cellChanges = changes.filter(
-        (c) => c.cell.ref === ref && c instanceof CandidatesStrikethrough
-      ) as CandidatesStrikethrough[];
+      const cellChanges = ensureInstancesOf(
+        changes.filter(
+          (c) => c.cell.ref === ref && c instanceof CandidatesStrikethrough
+        ),
+        CandidatesStrikethrough
+      );
       const eliminated = cellChanges.flatMap((c) => [...c.values]).sort((a, b) => a - b);
       expect(eliminated).toContain(3);
       expect(eliminated).toContain(4);

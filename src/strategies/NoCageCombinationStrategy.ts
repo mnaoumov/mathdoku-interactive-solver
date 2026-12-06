@@ -10,7 +10,10 @@ import type {
 
 import { CandidatesStrikethrough } from '../cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../Puzzle.ts';
-import { ensureNonNullable } from '../typeGuards.ts';
+import {
+  ensureInstanceOf,
+  ensureNonNullable
+} from '../typeGuards.ts';
 import { BINARY_CELL_COUNT } from './cageOperationBounds.ts';
 import {
   adjustTargetForSolvedCells,
@@ -58,7 +61,7 @@ export class NoCageCombinationStrategy implements Strategy {
       for (const group of groups) {
         allGroups.push(group);
         const cell = ensureNonNullable(group.changes[0]).cell;
-        const eliminated = (ensureNonNullable(group.changes[0]) as CandidatesStrikethrough).values;
+        const eliminated = ensureInstanceOf(ensureNonNullable(group.changes[0]), CandidatesStrikethrough).values;
         const cageRef = `@${cage.topLeft.ref}`;
         const cellPart = cell.ref === cage.topLeft.ref ? '' : ` ${cell.ref}`;
         allNoteEntries.push(`${cageRef}${cellPart} -${[...eliminated].join('')}`);

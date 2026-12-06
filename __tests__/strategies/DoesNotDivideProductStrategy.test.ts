@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { DoesNotDivideProductStrategy } from '../../src/strategies/DoesNotDivideProductStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -30,9 +33,12 @@ describe('DoesNotDivideProductStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const a1Eliminations = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Eliminations = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     const eliminatedValues = a1Eliminations.flatMap((c) => [...c.values]);
     expect(eliminatedValues).toContain(3);
     expect(eliminatedValues).toContain(6);

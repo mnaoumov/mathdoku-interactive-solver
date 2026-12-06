@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { NoCageCombinationStrategy } from '../../src/strategies/NoCageCombinationStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -33,14 +36,20 @@ describe('NoCageCombinationStrategy', () => {
     const r = ensureNonNullable(result);
     const changes = r.changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([5]);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([3, 4]);
 
     expect(r.details).toBeDefined();
@@ -62,14 +71,20 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([3]);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([1]);
   });
 
@@ -91,9 +106,12 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([1, 2]);
 
     // 3-cell reason format uses "no valid combination"
@@ -128,14 +146,20 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a2Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A2'
-    ) as CandidatesStrikethrough[];
+    const a2Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A2'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a2Changes.flatMap((c) => [...c.values])).toEqual([3]);
 
-    const b2Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B2'
-    ) as CandidatesStrikethrough[];
+    const b2Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B2'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b2Changes.flatMap((c) => [...c.values])).toEqual([3]);
   });
 
@@ -184,14 +208,20 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([1]);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([3]);
   });
 
@@ -213,14 +243,20 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([2, 6]);
 
-    const b1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
-    ) as CandidatesStrikethrough[];
+    const b1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'B1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(b1Changes.flatMap((c) => [...c.values])).toEqual([1]);
   });
 
@@ -319,9 +355,12 @@ describe('NoCageCombinationStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a1Changes = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
-    ) as CandidatesStrikethrough[];
+    const a1Changes = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A1'
+      ),
+      CandidatesStrikethrough
+    );
     expect(a1Changes.flatMap((c) => [...c.values])).toEqual([1, 2]);
   });
 });

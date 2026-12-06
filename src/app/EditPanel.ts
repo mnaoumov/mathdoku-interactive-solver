@@ -13,6 +13,8 @@ enum OperationMode {
   Value = 'value'
 }
 
+const OPERATION_MODES: readonly OperationMode[] = Object.values(OperationMode);
+
 interface EditPanelCallbacks {
   onActionComplete(slidesBefore: number): void;
 }
@@ -211,7 +213,7 @@ export class EditPanel {
           b.classList.remove('active');
         }
         btn.classList.add('active');
-        this.currentMode = btn.getAttribute('data-mode') as OperationMode;
+        this.currentMode = parseOperationMode(btn.getAttribute('data-mode'));
       });
     }
 
@@ -403,4 +405,12 @@ export class EditPanel {
         : [...this.selectedCells].join(', ');
     }
   }
+}
+
+function parseOperationMode(value: null | string): OperationMode {
+  const mode = OPERATION_MODES.find((m) => m === value);
+  if (mode === undefined) {
+    throw new Error(`Unknown operation mode: ${String(value)}`);
+  }
+  return mode;
 }

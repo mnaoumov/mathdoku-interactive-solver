@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { TooBigForSumStrategy } from '../../src/strategies/TooBigForSumStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -49,9 +52,12 @@ describe('TooBigForSumStrategy', () => {
     expect(result).not.toBeNull();
     const changes = ensureNonNullable(result).changeGroups.flatMap((g) => g.changes);
 
-    const a2Strikethroughs = changes.filter(
-      (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A2'
-    ) as CandidatesStrikethrough[];
+    const a2Strikethroughs = ensureInstancesOf(
+      changes.filter(
+        (c) => c instanceof CandidatesStrikethrough && c.cell.ref === 'A2'
+      ),
+      CandidatesStrikethrough
+    );
     const a2EliminatedValues = a2Strikethroughs.flatMap((c) => [...c.values]);
     expect(a2EliminatedValues).toContain(6);
   });

@@ -7,7 +7,10 @@ import {
 import { CandidatesStrikethrough } from '../../src/cellChanges/CandidatesStrikethrough.ts';
 import { Operator } from '../../src/Puzzle.ts';
 import { CageFishStrategy } from '../../src/strategies/CageFishStrategy.ts';
-import { ensureNonNullable } from '../../src/typeGuards.ts';
+import {
+  ensureInstancesOf,
+  ensureNonNullable
+} from '../../src/typeGuards.ts';
 import {
   createTestPuzzle,
   fillRemainingCells
@@ -71,7 +74,7 @@ describe('CageFishStrategy', () => {
       );
       expect(matchingGroup).toBeDefined();
 
-      const changes = ensureNonNullable(matchingGroup).changes as CandidatesStrikethrough[];
+      const changes = ensureInstancesOf(ensureNonNullable(matchingGroup).changes, CandidatesStrikethrough);
       const affectedCells = changes.map((c) => c.cell.ref).sort();
       expect(affectedCells).toEqual(['A2', 'A3']);
       for (const change of changes) {
@@ -124,7 +127,7 @@ describe('CageFishStrategy', () => {
       );
       expect(matchingGroup).toBeDefined();
 
-      const changes = ensureNonNullable(matchingGroup).changes as CandidatesStrikethrough[];
+      const changes = ensureInstancesOf(ensureNonNullable(matchingGroup).changes, CandidatesStrikethrough);
       const affectedCells = changes.map((c) => c.cell.ref).sort();
       expect(affectedCells).toEqual(['B1', 'C1']);
       for (const change of changes) {
