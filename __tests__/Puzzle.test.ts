@@ -1,3 +1,10 @@
+import yaml from 'js-yaml';
+import { readFileSync } from 'node:fs';
+import {
+  dirname,
+  resolve
+} from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   describe,
   expect,
@@ -10,8 +17,14 @@ import { CandidatesStrikethrough } from '../src/cellChanges/CandidatesStrikethro
 import { ValueChange } from '../src/cellChanges/ValueChange.ts';
 import {
   initPuzzleSlides,
-  Operator
+  isCompletedCageSatisfied,
+  Operator,
+  parsePuzzleJson
 } from '../src/Puzzle.ts';
+import {
+  buildPuzzleJson,
+  type YamlSpec
+} from '../src/puzzleYamlParser.ts';
 import {
   createInitialStrategies,
   createStrategies
@@ -98,6 +111,67 @@ describe('Puzzle', () => {
       puzzle.commit();
       expect(puzzle.getCell('A1').getCandidates()).toEqual([1, 2]);
     });
+
+    it('throws when a commit completes a cage that misses its target', () => {
+      const puzzle = createTestPuzzle({ cages: SIZE_4_CAGES, hasOperators: true, puzzleSize: 4 });
+      for (const cell of puzzle.cells) {
+        cell.setCandidates([1, 2, 3, 4]);
+      }
+      puzzle.applyChanges([new ValueChange(puzzle.getCell('A1'), 1), new ValueChange(puzzle.getCell('A2'), 3)]);
+      expect(() => {
+        puzzle.commit();
+      }).toThrow('Broken cage Cage(3+ A1,A2): A1=1, A2=3 does not give 3');
+    });
+
+    it('accepts a commit that completes a cage on its target', () => {
+      const puzzle = createTestPuzzle({ cages: SIZE_4_CAGES, hasOperators: true, puzzleSize: 4 });
+      for (const cell of puzzle.cells) {
+        cell.setCandidates([1, 2, 3, 4]);
+      }
+      puzzle.applyChanges([new ValueChange(puzzle.getCell('A1'), 1), new ValueChange(puzzle.getCell('A2'), 2)]);
+      expect(() => {
+        puzzle.commit();
+      }).not.toThrow();
+    });
+  });
+});
+
+describe('isCompletedCageSatisfied', () => {
+  const UNKNOWN_CAGES = SIZE_4_CAGES.map((cage) => ({ ...cage, operator: Operator.Unknown }));
+
+  it('treats a cage with an unsolved cell as satisfied', () => {
+    const puzzle = createTestPuzzle({ cages: SIZE_4_CAGES, hasOperators: true, puzzleSize: 4 });
+    puzzle.getCell('A1').setValue(3);
+    expect(isCompletedCageSatisfied(puzzle.getCage(1))).toBe(true);
+  });
+
+  it('accepts an unknown operator when any operator gives the target', () => {
+    const puzzle = createTestPuzzle({ cages: UNKNOWN_CAGES, hasOperators: false, puzzleSize: 4 });
+    puzzle.getCell('B1').setValue(4);
+    puzzle.getCell('B2').setValue(1);
+    // B1/B2 target 1: 4-1=3, 4+1=5, 4x1=4, 4/1=4, so nothing gives 1
+    expect(isCompletedCageSatisfied(puzzle.getCage(2))).toBe(false);
+    puzzle.getCell('B1').setValue(2);
+    // 2-1=1
+    expect(isCompletedCageSatisfied(puzzle.getCage(2))).toBe(true);
+  });
+});
+
+describe('Blog34 regression (unsolvable spec: A3-A4 read as 4-)', () => {
+  it('stops with a broken-cage error instead of finishing a wrong grid', () => {
+    const samplePath = resolve(dirname(fileURLToPath(import.meta.url)), '../samples/Blog34.yaml');
+    const spec = yaml.load(readFileSync(samplePath, 'utf-8')) as YamlSpec;
+    const puzzleJson = parsePuzzleJson(buildPuzzleJson(spec, 'Blog34'));
+    expect(() =>
+      initPuzzleSlides({
+        cages: puzzleJson.cages,
+        hasOperators: true,
+        initialStrategies: createInitialStrategies(),
+        puzzleSize: puzzleJson.puzzleSize,
+        renderer: new TrackingRenderer(),
+        strategies: createStrategies(puzzleJson.puzzleSize)
+      })
+    ).toThrow('Broken cage Cage(4- A3,A4)');
   });
 });
 

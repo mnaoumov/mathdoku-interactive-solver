@@ -95,6 +95,10 @@ Key methods:
 - `slides` — readonly array of `{ command: SolutionCommand; notes: string }` objects
 - `slideCount` — current slide count
 
+### Post-commit validation
+
+Once every cell has candidates, `Puzzle.commit()` checks the grid and throws on a contradiction: two equal values in a row or column, an unsolved cell with no candidates, or a completed cage whose values miss its target (`isCompletedCageSatisfied()`; an `Unknown` operator passes if any operator possible for the cage size gives the target). The completed-cage check matters because `SingleCandidate` can solve the last cells of a cage before any cage strategy looks at it: on an unsolvable spec (a misread cage) the solver otherwise finishes a full grid that breaks the cage. `init-solution` catches the throw, appends `ERROR: ...` to the last step's note, writes the partial solution and exits 1.
+
 ### Undo
 
 History stack of `{slideCount, cellState}` snapshots. On undo: pop entry, remove slides after `slideCount`, rebuild Puzzle from saved cell state (values + candidates). Keyboard shortcut: `Ctrl+Z`.
