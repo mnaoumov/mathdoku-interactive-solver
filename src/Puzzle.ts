@@ -6,6 +6,7 @@ import type { Strategy } from './strategies/Strategy.ts';
 import { CandidatesChange } from './cellChanges/CandidatesChange.ts';
 import { CandidatesStrikethrough } from './cellChanges/CandidatesStrikethrough.ts';
 import { ValueChange } from './cellChanges/ValueChange.ts';
+import { evaluateTuple } from './combinatorics.ts';
 import {
   getCellRef,
   parseCellRef
@@ -122,6 +123,7 @@ export interface StepResult {
 
 const CHAR_CODE_A = 65;
 const SINGLE_CELL_COUNT = 1;
+const BINARY_CAGE_CELL_COUNT = 2;
 
 export class Cage {
   public deducedOperator?: Operator;
@@ -530,6 +532,13 @@ export class Puzzle {
       }
     }
 
+    for (const cage of this.cages) {
+      if (!isCompletedCageSatisfied(cage)) {
+        const values = cage.cells.map((c) => `${c.ref}=${String(c.value)}`).join(', ');
+        throw new Error(`Broken cage ${cage.toString()}: ${values} does not give ${String(cage.value)}`);
+      }
+    }
+
     let hasAnyCandidates = false;
     const emptyCells: Cell[] = [];
     for (const cell of this.cells) {
@@ -573,10 +582,35 @@ export function initPuzzleSlides(options: InitPuzzleSlidesParams): Puzzle {
   return puzzle;
 }
 
+/**
+ * Whether a cage meets its target. A cage with an unsolved cell counts as satisfied, because only a
+ * completed cage can be judged. An unknown operator is satisfied when any operator possible for the
+ * cage size gives the target.
+ */
+export function isCompletedCageSatisfied(cage: Cage): boolean {
+  const values: number[] = [];
+  for (const cell of cage.cells) {
+    if (cell.value === null) {
+      return true;
+    }
+    values.push(cell.value);
+  }
+  return getCompletedCageOperators(cage).some((operator) => evaluateTuple(values, operator) === cage.value);
+}
+
 export function parsePuzzleJson(data: unknown): PuzzleJson {
   return puzzleJsonSchema.parse(data);
 }
 
 export function parsePuzzleState(data: unknown): PuzzleState {
   return puzzleStateSchema.parse(data);
+}
+
+function getCompletedCageOperators(cage: Cage): readonly Operator[] {
+  if (cage.operator !== Operator.Unknown) {
+    return [cage.operator];
+  }
+  return cage.cells.length === BINARY_CAGE_CELL_COUNT
+    ? [Operator.Divide, Operator.Minus, Operator.Plus, Operator.Times]
+    : [Operator.Plus, Operator.Times];
 }
