@@ -242,7 +242,10 @@ After every confirmed change, keep this file (`AGENTS.md`) in sync with the curr
 
 ## Dependencies
 
-- Node: js-yaml, reveal.js, zod (runtime); typescript, eslint, cspell, vite, ajv (dev) — see `package.json`
+- Node: js-yaml, reveal.js, zod (runtime); typescript, eslint, cspell, vite, vitest, ajv, `@mnaoumov/typescript-dev-toolkit` (dev) — see `package.json`
+- `npm run check:dependencies` (`scripts/check-dependencies.ts`, from `@mnaoumov/typescript-dev-toolkit`) fails on any `npm audit` advisory and on any warning a clean `npm ci` prints. It runs first in `npm run check`
+  - Clear an advisory with `npm update <pkg>`, or an `overrides` entry when the parent's range excludes the fix (the `katex` override is one, for the toolkit's markdownlint). Only an advisory with no patched release goes in `dependency-check-exceptions.json`, with a reason and an expiry
+  - Decide every install script in `allowScripts` with `npm install-scripts approve|deny <pkg>`. `dprint` and `esbuild` are denied: both run from their prebuilt platform packages
 - `package-lock.json` is committed, so every install gets the same typescript-eslint and vite; it was gitignored once, and a fresh install then picked up new lint rules and a vite major that broke `npm run lint`
 - Narrow a `CellChange` (or any class instance) with `ensureInstanceOf` / `ensureInstancesOf` from `src/typeGuards.ts`, never an `as` cast: `@typescript-eslint/no-unsafe-class-instance-assignment` rejects the cast
 
