@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "jiti scripts/build.ts",
-    "check": "npm run spellcheck && npm run lint && npm run format:check && tsc",
+    "check": "npm run check:dependencies && npm run spellcheck && npm run lint && npm run format:check && tsc",
+    "check:dependencies": "jiti scripts/check-dependencies.ts",
     "compressMusic": "jiti scripts/compressMusic.ts",
     "edit-solution": "jiti scripts/edit-solution.ts",
     "export-html": "jiti scripts/export-html.ts",
@@ -24,13 +25,14 @@
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4",
+    "@mnaoumov/typescript-dev-toolkit": "^14.0.0",
     "@stylistic/eslint-plugin": "^4",
     "@tsconfig/strictest": "^2",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.2.3",
     "ajv": "^8.20.0",
     "cspell": "^9.6.4",
-    "dprint": "^0.51.1",
+    "dprint": "^0.66.2",
     "eslint": "^9",
     "eslint-plugin-perfectionist": "^4",
     "jiti": "^2.6.1",
@@ -38,6 +40,13 @@
     "typescript-eslint": "^8",
     "vite": "^8.4.1",
     "vite-plugin-singlefile": "^2.3.0",
-    "vitest": "^4.0.18"
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "dprint": false,
+    "esbuild": false
+  },
+  "overrides": {
+    "katex": "^0.19.1"
   }
 }
