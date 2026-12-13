@@ -21,7 +21,7 @@ cages:
   value: 140
   op: x
 - cells: [A3, A4]
-  value: 4
+  value: 1
   op: '-'
 - cells: [C3, C4, D4]
   value: 36
