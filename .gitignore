@@ -13,3 +13,5 @@ assets/music.b64
 
 /*.yaml
 /*.png
+
+.env
