@@ -59,7 +59,7 @@ console.log(`Loading puzzle: ${resolvedPath}`);
 const spec = yaml.load(yamlContent) as YamlSpec;
 const puzzleJson = parsePuzzleJson(buildPuzzleJson(spec, puzzleName));
 
-// Sanity check only: it reads the spec and changes nothing (no eliminations, no slides).
+// Quick check only: it reads the spec and changes nothing (no eliminations, no slides).
 try {
   const countResult = countSolutions({ cages: puzzleJson.cages, puzzleSize: puzzleJson.puzzleSize });
   const warning = formatSolutionCountWarning(countResult, puzzleJson.puzzleSize);
