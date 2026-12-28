@@ -1,7 +1,7 @@
 /**
  * Counts a puzzle's solutions, up to two, by a bounded backtracking search.
  *
- * This is a sanity check only. It never touches a Puzzle, never eliminates candidates and never adds slides,
+ * This is a quick check only. It never touches a Puzzle, never eliminates candidates and never adds slides,
  * so the Traceability Rule is not involved: its only output is a warning that the puzzle spec itself
  * (usually a cage misread by OCR) has no solution or more than one.
  */
