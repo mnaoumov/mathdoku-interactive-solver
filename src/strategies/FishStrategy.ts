@@ -28,7 +28,10 @@ const FISH_NAMES: Record<number, string> = {
 export class FishStrategy implements Strategy {
   public readonly name: string;
 
-  public constructor(private readonly lineCount: number) {
+  private readonly lineCount: number;
+
+  public constructor(lineCount: number) {
+    this.lineCount = lineCount;
     this.name = FISH_NAMES[lineCount] ?? `${String(lineCount)}-Fish`;
   }
 

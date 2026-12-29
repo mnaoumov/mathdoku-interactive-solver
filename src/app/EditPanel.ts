@@ -7,11 +7,13 @@ import { CandidatesStrikethrough } from '../cellChanges/CandidatesStrikethrough.
 import { ValueChange } from '../cellChanges/ValueChange.ts';
 import { buildCommand } from '../solutionCommand.ts';
 
-enum OperationMode {
-  Candidates = 'candidates',
-  Strikethrough = 'strikethrough',
-  Value = 'value'
-}
+const OperationMode = {
+  Candidates: 'candidates',
+  Strikethrough: 'strikethrough',
+  Value: 'value'
+} as const;
+
+type OperationMode = (typeof OperationMode)[keyof typeof OperationMode];
 
 const OPERATION_MODES: readonly OperationMode[] = Object.values(OperationMode);
 

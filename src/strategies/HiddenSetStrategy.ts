@@ -22,7 +22,10 @@ const HIDDEN_SET_NAMES: Record<number, string> = {
 export class HiddenSetStrategy implements Strategy {
   public readonly name: string;
 
-  public constructor(private readonly subsetSize: number) {
+  private readonly subsetSize: number;
+
+  public constructor(subsetSize: number) {
+    this.subsetSize = subsetSize;
     this.name = HIDDEN_SET_NAMES[subsetSize] ?? `Hidden set (${String(subsetSize)})`;
   }
 

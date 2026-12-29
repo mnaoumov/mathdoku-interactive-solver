@@ -4,8 +4,11 @@ import type { PuzzleRenderer } from '../Puzzle.ts';
 import { CellChange } from './CellChange.ts';
 
 export class ValueChange extends CellChange {
-  public constructor(cell: Cell, public readonly value: number) {
+  public readonly value: number;
+
+  public constructor(cell: Cell, value: number) {
     super(cell);
+    this.value = value;
   }
 
   public applyToModel(): void {

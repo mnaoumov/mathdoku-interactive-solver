@@ -3,7 +3,7 @@
  *
  * Uses Vite to produce dist/ with index.html, bundled JS/CSS.
  *
- * Usage: npm run build   (or: jiti scripts/build.ts)
+ * Usage: npm run build   (or: node scripts/build.ts)
  */
 
 /* eslint-disable no-console -- CLI script output. */

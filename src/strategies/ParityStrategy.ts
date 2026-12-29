@@ -22,10 +22,10 @@ import {
 import { ensureNonNullable } from '../typeGuards.ts';
 import { getOperatorsForCage } from './cageTupleAnalysis.ts';
 
-enum Parity {
-  Even = 'even',
-  Odd = 'odd'
-}
+const Parity = {
+  Even: 'even',
+  Odd: 'odd'
+} as const;
 
 interface Block {
   readonly cells: ReadonlySet<Cell>;
@@ -47,6 +47,8 @@ interface ConclusionParams {
 }
 
 type GetTuples = (cage: Cage) => null | readonly number[][];
+
+type Parity = (typeof Parity)[keyof typeof Parity];
 
 interface Unit {
   readonly cells: readonly Cell[];

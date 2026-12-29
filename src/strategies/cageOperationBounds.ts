@@ -10,22 +10,26 @@ import {
 } from '../Puzzle.ts';
 import { ensureNonNullable } from '../typeGuards.ts';
 
-export enum AggregateType {
-  Product = 'product',
-  Sum = 'sum'
-}
+export const AggregateType = {
+  Product: 'product',
+  Sum: 'sum'
+} as const;
+
+export type AggregateType = (typeof AggregateType)[keyof typeof AggregateType];
 
 export const BINARY_CELL_COUNT = 2;
 
-export enum BoundType {
-  Max = 'max',
-  Min = 'min'
-}
+export const BoundType = {
+  Max: 'max',
+  Min: 'min'
+} as const;
 
 export interface Bounds {
   readonly max: number;
   readonly min: number;
 }
+
+export type BoundType = (typeof BoundType)[keyof typeof BoundType];
 
 export interface LatinSquareBoundParams {
   readonly aggregateType: AggregateType;

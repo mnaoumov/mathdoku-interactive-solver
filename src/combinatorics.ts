@@ -132,7 +132,7 @@ export function generateSubsets<T>(items: readonly T[], subsetSize: number): T[]
   }
 
   const results: T[][] = [];
-  const indices: number[] = range(0, subsetSize);
+  const indices = range(0, subsetSize);
 
   for (;;) {
     results.push(indices.map((idx) => ensureNonNullable(items[idx])));
