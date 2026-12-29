@@ -160,7 +160,9 @@ describe('isCompletedCageSatisfied', () => {
 describe('Blog34 regression (unsolvable spec: A3-A4 read as 4-)', () => {
   it('stops with a broken-cage error instead of finishing a wrong grid', () => {
     const samplePath = resolve(dirname(fileURLToPath(import.meta.url)), '../samples/Blog34.yaml');
-    const spec = yaml.load(readFileSync(samplePath, 'utf-8')) as YamlSpec;
+    // The sample has the right 1-, so the misread 4- is put back here.
+    const misreadSample = readFileSync(samplePath, 'utf-8').replace(/(\[A3, A4\]\s+value: )1\b/, '$14');
+    const spec = yaml.load(misreadSample) as YamlSpec;
     const puzzleJson = parsePuzzleJson(buildPuzzleJson(spec, 'Blog34'));
     expect(() =>
       initPuzzleSlides({
