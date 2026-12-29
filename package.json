@@ -3,17 +3,17 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "jiti scripts/build.ts",
+    "build": "node scripts/build.ts",
     "check": "npm run check:dependencies && npm run spellcheck && npm run lint && npm run format:check && tsc",
-    "check:dependencies": "jiti scripts/check-dependencies.ts",
-    "compressMusic": "jiti scripts/compressMusic.ts",
-    "edit-solution": "jiti scripts/edit-solution.ts",
-    "export-html": "jiti scripts/export-html.ts",
+    "check:dependencies": "node scripts/check-dependencies.ts",
+    "compressMusic": "node scripts/compressMusic.ts",
+    "edit-solution": "node scripts/edit-solution.ts",
+    "export-html": "node scripts/export-html.ts",
     "format": "dprint fmt",
     "format:check": "dprint check",
-    "init-solution": "jiti scripts/init-solution.ts",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "init-solution": "node scripts/init-solution.ts",
+    "lint": "eslint --flag unstable_native_nodejs_ts_config .",
+    "lint:fix": "eslint --flag unstable_native_nodejs_ts_config . --fix",
     "spellcheck": "cspell . --no-progress",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -23,9 +23,16 @@
     "reveal.js": "^5.2.1",
     "zod": "^4.3.6"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "onFail": "error",
+      "version": ">=24.12.0"
+    }
+  },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4",
-    "@mnaoumov/typescript-dev-toolkit": "^14.0.0",
+    "@mnaoumov/typescript-dev-toolkit": "^18.0.1",
     "@stylistic/eslint-plugin": "^4",
     "@tsconfig/strictest": "^2",
     "@types/js-yaml": "^4.0.9",
@@ -35,7 +42,6 @@
     "dprint": "^0.66.2",
     "eslint": "^9",
     "eslint-plugin-perfectionist": "^4",
-    "jiti": "^2.6.1",
     "typescript": "^5.7",
     "typescript-eslint": "^8",
     "vite": "^8.4.1",

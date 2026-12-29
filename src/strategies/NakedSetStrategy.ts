@@ -22,7 +22,10 @@ const NAKED_SET_NAMES: Record<number, string> = {
 export class NakedSetStrategy implements Strategy {
   public readonly name: string;
 
-  public constructor(private readonly subsetSize: number) {
+  private readonly subsetSize: number;
+
+  public constructor(subsetSize: number) {
+    this.subsetSize = subsetSize;
     this.name = NAKED_SET_NAMES[subsetSize] ?? `Naked set (${String(subsetSize)})`;
   }
 

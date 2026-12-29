@@ -13,13 +13,13 @@ import { parseCellRef } from './parsers.ts';
 import { Operator } from './Puzzle.ts';
 import { ensureNonNullable } from './typeGuards.ts';
 
-export enum SolutionCountStatus {
-  InvalidLayout = 'invalidLayout',
-  Multiple = 'multiple',
-  None = 'none',
-  TimedOut = 'timedOut',
-  Unique = 'unique'
-}
+export const SolutionCountStatus = {
+  InvalidLayout: 'invalidLayout',
+  Multiple: 'multiple',
+  None: 'none',
+  TimedOut: 'timedOut',
+  Unique: 'unique'
+} as const;
 
 export interface CountSolutionsParams {
   readonly cages: readonly CageRaw[];
@@ -35,6 +35,8 @@ export interface SolutionCountResult {
   readonly solutions: readonly (readonly number[])[];
   readonly status: SolutionCountStatus;
 }
+
+export type SolutionCountStatus = (typeof SolutionCountStatus)[keyof typeof SolutionCountStatus];
 
 interface CageSearchData {
   readonly cellIndices: readonly number[];
@@ -72,8 +74,8 @@ export function countSolutions(params: CountSolutionsParams): SolutionCountResul
   const solutions: number[][] = [];
   const grid: number[] = new Array<number>(n * n).fill(0);
   // Whether a value is already used in a row or column, indexed by usedIndex(house, value).
-  const rowUsed: boolean[] = new Array<boolean>(n * (n + 1)).fill(false);
-  const columnUsed: boolean[] = new Array<boolean>(n * (n + 1)).fill(false);
+  const rowUsed = new Array<boolean>(n * (n + 1)).fill(false);
+  const columnUsed = new Array<boolean>(n * (n + 1)).fill(false);
   function usedIndex(house: number, value: number): number {
     return house * (n + 1) + value;
   }
@@ -96,7 +98,7 @@ export function countSolutions(params: CountSolutionsParams): SolutionCountResul
     return finish(SolutionCountStatus.InvalidLayout);
   }
 
-  const placed: boolean[] = new Array<boolean>(cages.length).fill(false);
+  const placed = new Array<boolean>(cages.length).fill(false);
 
   function isCompatible(cage: CageSearchData, tuple: readonly number[]): boolean {
     for (let i = 0; i < tuple.length; i++) {

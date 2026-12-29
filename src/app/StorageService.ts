@@ -10,7 +10,7 @@ const MANUAL_NOTES_SUFFIX = '_manualNotes';
 
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type -- inferred pipe type is complex
 function jsonParsed<T extends z.ZodType>(schema: T) {
-  return z.string().transform((s: string): unknown => JSON.parse(s)).pipe(schema);
+  return z.string().transform((s): unknown => JSON.parse(s)).pipe(schema);
 }
 
 const savedPuzzleStateSchema = z.object({

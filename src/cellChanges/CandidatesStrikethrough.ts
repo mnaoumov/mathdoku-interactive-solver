@@ -4,8 +4,11 @@ import type { PuzzleRenderer } from '../Puzzle.ts';
 import { CellChange } from './CellChange.ts';
 
 export class CandidatesStrikethrough extends CellChange {
-  public constructor(cell: Cell, public readonly values: readonly number[]) {
+  public readonly values: readonly number[];
+
+  public constructor(cell: Cell, values: readonly number[]) {
     super(cell);
+    this.values = values;
   }
 
   public applyToModel(): void {

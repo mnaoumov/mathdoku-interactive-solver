@@ -41,7 +41,10 @@ interface CageValueInfo {
 export class CageFishStrategy implements Strategy {
   public readonly name: string;
 
-  public constructor(private readonly cageCount: number) {
+  private readonly cageCount: number;
+
+  public constructor(cageCount: number) {
+    this.cageCount = cageCount;
     this.name = CAGE_FISH_NAMES[cageCount] ?? `Cage ${String(cageCount)}-Fish`;
   }
 

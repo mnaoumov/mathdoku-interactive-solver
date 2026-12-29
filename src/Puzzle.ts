@@ -18,14 +18,16 @@ import {
 import { buildNote } from './strategies/Strategy.ts';
 import { ensureNonNullable } from './typeGuards.ts';
 
-export enum Operator {
-  Divide = '/',
-  Exact = '=',
-  Minus = '-',
-  Plus = '+',
-  Times = 'x',
-  Unknown = '?'
-}
+export const Operator = {
+  Divide: '/',
+  Exact: '=',
+  Minus: '-',
+  Plus: '+',
+  Times: 'x',
+  Unknown: '?'
+} as const;
+
+export type Operator = (typeof Operator)[keyof typeof Operator];
 
 const operatorSchema = z.enum(Operator).default(Operator.Unknown);
 
@@ -55,10 +57,10 @@ const puzzleStateSchema = z.object({
   title: z.string().optional()
 }).readonly();
 
-export enum HouseType {
-  Column = 'column',
-  Row = 'row'
-}
+export const HouseType = {
+  Column: 'column',
+  Row: 'row'
+} as const;
 
 export type CageRaw = z.infer<typeof cageRawSchema>;
 
@@ -72,6 +74,8 @@ export interface CellValueSetter {
   readonly cell: Cell;
   readonly value: number;
 }
+
+export type HouseType = (typeof HouseType)[keyof typeof HouseType];
 
 export interface InitPuzzleSlidesParams {
   readonly cages: readonly CageRaw[];
@@ -126,20 +130,25 @@ const SINGLE_CELL_COUNT = 1;
 const BINARY_CAGE_CELL_COUNT = 2;
 
 export class Cage {
+  public readonly cells: readonly Cell[];
   public deducedOperator?: Operator;
-  public readonly operator: Operator;
-  public readonly value: number;
+  public readonly id: number;
 
+  public readonly operator: Operator;
+
+  public readonly value: number;
   public get topLeft(): Cell {
     return ensureNonNullable(this.cells[0]);
   }
 
   public constructor(
-    public readonly id: number,
-    public readonly cells: readonly Cell[],
+    id: number,
+    cells: readonly Cell[],
     operator: Operator,
     value: number
   ) {
+    this.id = id;
+    this.cells = cells;
     this.operator = operator;
     this.value = value;
   }
@@ -216,12 +225,21 @@ export class Cell {
 
   private _value: null | number = null;
 
+  private readonly cageId: number;
+  private readonly columnId: number;
+  private readonly puzzle: Puzzle;
+  private readonly rowId: number;
+
   public constructor(
-    private readonly puzzle: Puzzle,
-    private readonly rowId: number,
-    private readonly columnId: number,
-    private readonly cageId: number
+    puzzle: Puzzle,
+    rowId: number,
+    columnId: number,
+    cageId: number
   ) {
+    this.puzzle = puzzle;
+    this.rowId = rowId;
+    this.columnId = columnId;
+    this.cageId = cageId;
     this.ref = getCellRef(rowId, columnId);
   }
 
@@ -274,9 +292,16 @@ export class Cell {
 }
 
 export class House {
-  public readonly label: string;
+  public readonly cells: readonly Cell[];
 
-  public constructor(public readonly type: HouseType, public readonly id: number, public readonly cells: readonly Cell[]) {
+  public readonly id: number;
+  public readonly label: string;
+  public readonly type: HouseType;
+
+  public constructor(type: HouseType, id: number, cells: readonly Cell[]) {
+    this.type = type;
+    this.id = id;
+    this.cells = cells;
     this.label = type === HouseType.Row ? String(id) : String.fromCharCode(CHAR_CODE_A + id - 1);
   }
 
