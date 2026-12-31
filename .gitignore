@@ -15,3 +15,6 @@ assets/music.b64
 /*.png
 
 .env
+
+# Claude Code settings of one person
+**/.claude/settings.local.json
